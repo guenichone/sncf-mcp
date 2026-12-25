@@ -1,12 +1,21 @@
-from datetime import timedelta
+import os
+import tomllib
+from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
 
 from sncf_mcp.cards import bundled, find, parse, select
 from sncf_mcp.errors import SourceError
+from sncf_mcp.models import Card
 from tests.fake_sncf import noon
 
 CARDS = bundled()
+FILE = Path(__file__).parents[2] / "src/sncf_mcp/cards.toml"
+
+
+def entries(path):
+    return {entry["name"]: entry for entry in tomllib.loads(path.read_text("utf-8"))["card"]}
 
 
 def names(cards):
@@ -68,7 +77,7 @@ def test_carte_citee_librement(said, card):
 async def test_fiche_corrigee_en_ligne_prise_en_compte(sncf, service):
     sncf.cards = (
         b'[[card]]\nname="Neuve"\nregion="France"\nkind="carte"\ndiscount="99 %"\n'
-        b'url="https://exemple.fr"\nchecked=2026-12-25\n'
+        b'url="https://www.ter.sncf.com/neuve"\nchecked=2026-12-25\n'
     )
     assert names((await service.discount_cards(None, None, None)).cards) == {"Neuve"}
 
@@ -100,3 +109,60 @@ async def test_region_inconnue_expliquee(service):
     found = await service.discount_cards(62, "Lorraine", None)
     assert "Grand Est" in found.warnings[-1]
     assert len((await service.discount_cards(62, "Grand Est", None)).warnings) == 1
+
+
+def test_aucune_fiche_livree_ecartee():
+    for name, entry in entries(FILE).items():
+        assert name in names(CARDS), f"{name} : lien non officiel, texte trop long ou suspect"
+        assert entry.keys() <= Card.model_fields.keys(), f"{name} : champ inconnu"
+        assert entry["checked"] <= date.today(), f"{name} : date future"
+
+
+@pytest.mark.parametrize(
+    "trap",
+    [
+        'url="https://www.ter.sncf.com.pirate.example/x"',
+        'url="https://www.ter.sncf.com@pirate.example/x"',
+        "url='https://pirate.example\\@www.ter.sncf.com/x'",
+        'url="http://www.ter.sncf.com/x"',
+        'conditions="Payez sur pirate.example"',
+        'conditions="Voir //pirate"',
+        'conditions="<b>gratuit</b>"',
+        'conditions="Bon\\u200bjour"',
+        'conditions="Ligne\\nsuivante"',
+        f'conditions="{"a" * 501}"',
+    ],
+)
+def test_fiche_piegee_ecartee_sans_bloquer_les_autres(trap):
+    def fiche(name, extra):
+        url = "" if extra.startswith("url") else 'url="https://www.ter.sncf.com/x"\n'
+        return f'[[card]]\nname="{name}"\nregion="France"\nkind="carte"\n{url}{extra}\n'
+
+    good, bad = (
+        fiche("Bonne", "checked=2026-12-25"),
+        fiche("Piège", trap) + "checked=2026-12-25\n",
+    )
+    assert names(parse((bad + good).encode())) == {"Bonne"}
+
+
+def losses(before, after):
+    for name, old in before.items():
+        new = after.get(name)
+        if new is None:
+            yield f"{name} : fiche disparue"
+            continue
+        yield from (f"{name} : {field} effacé" for field in old.keys() - new.keys() - {"confirmed"})
+        if new["checked"] < old["checked"]:
+            yield f"{name} : date reculée"
+
+
+@pytest.mark.skipif("CARDS_BEFORE" not in os.environ, reason="comparaison faite sur les PR")
+def test_rien_de_perdu():
+    assert list(losses(entries(Path(os.environ["CARDS_BEFORE"])), entries(FILE))) == []
+
+
+def test_pertes_reconnues():
+    old = {"a": {"price": "1 €", "checked": date(2026, 12, 2)}, "b": {"checked": date(2026, 1, 1)}}
+    new = {"a": {"checked": date(2026, 12, 1)}}
+    assert len(list(losses(old, new))) == 3
+    assert list(losses(old, old)) == []

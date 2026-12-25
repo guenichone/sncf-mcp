@@ -157,7 +157,9 @@ flowchart LR
   question.
 - La recherche se fait sur votre machine : ce serveur n'envoie vos trajets à personne.
 - Tout est lu à la source, sauf les cartes de réduction : aucune source ouverte ne les publie. Elles
-  sont tenues à la main dans [`cards.toml`](src/sncf_mcp/cards.toml), relu en ligne chaque jour.
+  sont dans [`cards.toml`](src/sncf_mcp/cards.toml), relu en ligne chaque jour. Un agent compare ces
+  fiches aux pages officielles et [propose les changements](.github/agents/cartes.agent.md) ; une
+  personne les valide.
 
 <details>
 <summary><b>Variables d'environnement</b> (toutes facultatives)</summary>
@@ -198,7 +200,7 @@ uv run ruff check . && uv run mypy     # style et typage
 | `schedule.py`, `realtime.py`, `platforms.py`, `prices.py`, `booking.py` | Lecture des sources |
 
 **Une carte de réduction a changé ?** Corrigez sa fiche dans `cards.toml`, avec le lien officiel et la
-date du jour. Tous les utilisateurs recevront la correction sans rien réinstaller.
+date de lecture. Tous les utilisateurs recevront la correction sans rien réinstaller.
 
 Une correction de bug doit venir avec un test qui échoue sans elle.
 

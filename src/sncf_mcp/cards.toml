@@ -1,8 +1,9 @@
 # Cartes de réduction et abonnements. Aucune source ouverte ne les publie : ce fichier est tenu à la main.
 #
-# Règles : n'écrire que ce que dit la page officielle citée dans `url`, omettre un champ inconnu
-# plutôt que le deviner, et mettre à jour `checked` à chaque relecture. `confirmed = false` signale
-# une fiche vue seulement sur un site tiers. Le serveur relit ce fichier en ligne une fois par jour.
+# Règles : n'écrire que ce que dit la page officielle citée dans `url` ; omettre un champ inconnu
+# plutôt que le deviner ; `checked` est la date de la copie lue, jamais celle du jour par défaut.
+# `confirmed = false` signale une fiche vue seulement sur un site tiers. Le serveur relit ce fichier
+# en ligne une fois par jour. L'agent .github/agents/cartes.agent.md le vérifie deux fois par mois.
 
 # --- Cartes nationales ---------------------------------------------------------
 
@@ -20,7 +21,7 @@ trains = "TGV INOUI et Intercités"
 conditions = "Tous les jours. Hors classes OPTIMUM et trajets internes à l'Île-de-France. Sur les TER, chaque région décide : 30 % en Bretagne, Normandie et Nouvelle-Aquitaine ; Auvergne-Rhône-Alpes l'accepte jusqu'au 31/12/2026 seulement."
 url = "https://www.sncf-voyageurs.com/fr/voyagez-avec-nous/en-france/tarifs-grandes-lignes/conditions-generales-de-vente/"
 terms = "Tarifs Voyageurs du 24/11/2026, volume 3, § 3.2.1"
-checked = 2026-12-25
+checked = 2026-12-24
 
 [[card]]
 name = "Carte Avantage Adulte"
@@ -36,7 +37,7 @@ trains = "TGV INOUI et Intercités"
 conditions = "Aller simple : le samedi, le dimanche, ou avec un enfant de moins de 12 ans. Aller-retour : avec une nuit du vendredi, du samedi ou du dimanche sur place, retour sous 61 jours. Hors classes OPTIMUM et trajets internes à l'Île-de-France. Sur les TER, chaque région décide : 30 % en Bretagne et Normandie, refusée en Nouvelle-Aquitaine ; Auvergne-Rhône-Alpes l'accepte jusqu'au 31/12/2026 seulement."
 url = "https://www.sncf-voyageurs.com/fr/voyagez-avec-nous/en-france/tarifs-grandes-lignes/conditions-generales-de-vente/"
 terms = "Tarifs Voyageurs du 24/11/2026, volume 3, § 3.2.1"
-checked = 2026-12-25
+checked = 2026-12-24
 
 [[card]]
 name = "Carte Avantage Senior"
@@ -51,7 +52,7 @@ trains = "TGV INOUI et Intercités"
 conditions = "Tous les jours. Hors classes OPTIMUM et trajets internes à l'Île-de-France. Sur les TER, chaque région décide : 30 % en Bretagne, Normandie et Nouvelle-Aquitaine ; Auvergne-Rhône-Alpes l'accepte jusqu'au 31/12/2026 seulement."
 url = "https://www.sncf-voyageurs.com/fr/voyagez-avec-nous/en-france/tarifs-grandes-lignes/conditions-generales-de-vente/"
 terms = "Tarifs Voyageurs du 24/11/2026, volume 3, § 3.2.1"
-checked = 2026-12-25
+checked = 2026-12-24
 
 [[card]]
 name = "Carte Liberté"
@@ -66,7 +67,7 @@ trains = "TGV INOUI et Intercités ; TER selon la région"
 conditions = "Auvergne-Rhône-Alpes ne l'accepte plus sur ses TER après le 31/12/2026."
 url = "https://www.sncf-voyageurs.com/fr/voyagez-avec-nous/en-france/tarifs-grandes-lignes/carte-liberte/"
 terms = "Tarifs Voyageurs du 24/11/2026, volume 3, § 3.3.1"
-checked = 2026-12-25
+checked = 2026-12-24
 
 [[card]]
 name = "Abonnement MAX JEUNE"
@@ -80,7 +81,7 @@ discount = "Billets à 0 € en 2de sur une sélection de trains, et 30 % toute 
 trains = "Certains TGV INOUI et Intercités à réservation ; OUIGO pour les billets à 0 €"
 conditions = "Réservation à 0 € au plus tôt 30 jours avant, hors périodes de forte affluence. Voyage à confirmer entre J-2 et la veille à 17 h."
 url = "https://www.sncf-voyageurs.com/fr/voyagez-avec-nous/en-france/tarifs-grandes-lignes/abonnements-max/max-jeune/"
-checked = 2026-12-25
+checked = 2026-12-24
 
 [[card]]
 name = "Abonnement MAX SENIOR"
@@ -103,7 +104,7 @@ discount = "30, 40, 50 ou 75 % selon la famille ; le taux est inscrit sur la car
 conditions = "Familles d'au moins 3 enfants, dont un mineur. Voyages personnels. En 1re, la réduction est calculée sur le prix de 2de."
 url = "https://www.sncf-voyageurs.com/fr/voyagez-avec-nous/en-france/tarifs-grandes-lignes/conditions-generales-de-vente/"
 terms = "Tarifs Voyageurs du 24/11/2026, volume 3, § 4.2"
-checked = 2026-12-25
+checked = 2026-12-24
 
 [[card]]
 name = "Tarif Militaire"
@@ -114,7 +115,7 @@ trains = "TGV INOUI, OUIGO et Intercités ; TER selon la région"
 conditions = "Militaires et gendarmes, réservistes compris, sur présentation de leur carte."
 url = "https://www.sncf-voyageurs.com/fr/voyagez-avec-nous/en-france/tarifs-grandes-lignes/conditions-generales-de-vente/"
 terms = "Tarifs Voyageurs du 24/11/2026, volume 3, § 4.1.1"
-checked = 2026-12-25
+checked = 2026-12-24
 
 [[card]]
 name = "Carte Famille Militaire"
@@ -125,7 +126,7 @@ trains = "TGV INOUI et Intercités ; TER selon la région"
 conditions = "Conjoint, et enfants jusqu'à 18 ans et 4 mois, ou jusqu'à la veille des 27 ans pendant les études."
 url = "https://www.sncf-voyageurs.com/fr/voyagez-avec-nous/en-france/tarifs-grandes-lignes/conditions-generales-de-vente/"
 terms = "Tarifs Voyageurs du 24/11/2026, volume 3, § 4.1.2"
-checked = 2026-12-25
+checked = 2026-12-24
 
 [[card]]
 name = "Abonnement Élève, Étudiant, Apprenti"
@@ -136,7 +137,7 @@ trains = "TGV INOUI et Intercités ; TER selon la région"
 conditions = "Trajet entre domicile et lieu d'études seulement. Élèves de moins de 21 ans, étudiants de moins de 26 ans, apprentis de moins de 29 ans, sur attestation. Billets vendus par lots d'au moins 10, à utiliser sous 60 jours."
 url = "https://www.sncf-voyageurs.com/fr/voyagez-avec-nous/en-france/tarifs-grandes-lignes/conditions-generales-de-vente/"
 terms = "Tarifs Voyageurs du 24/11/2026, volume 3, § 4.5"
-checked = 2026-12-25
+checked = 2026-12-24
 
 # --- Cartes régionales -----------------------------------------------------------
 
@@ -204,7 +205,7 @@ discount = "50 % toute l'année"
 companions = "1 à 3 personnes à 50 % le week-end et les jours fériés, dans la région, à Mâcon et à Genève"
 trains = "TER et cars de la région, régions limitrophes et Genève via Bellegarde"
 url = "https://www.ter.sncf.com/auvergne-rhone-alpes/tarifs-cartes/cartes-reduction/illico-liberte-jeunes"
-checked = 2026-12-25
+checked = 2026-12-14
 
 [[card]]
 name = "Carte illico SOLIDAIRE"
@@ -216,6 +217,18 @@ discount = "75 %"
 trains = "TER et cars de la région"
 conditions = "Recherche d'emploi, insertion professionnelle ou contrat aidé, sur dossier. 1,20 € minimum par billet, pas d'achat à bord."
 url = "https://www.ter.sncf.com/auvergne-rhone-alpes/tarifs-cartes/cartes-reduction/illico-solidaire"
+checked = 2026-12-25
+
+[[card]]
+name = "Carte illico MOBILITÉ"
+region = "Auvergne-Rhône-Alpes"
+kind = "sociale"
+price = "Gratuite"
+validity = "1 an"
+discount = "90 %"
+trains = "TER et cars de la région"
+conditions = "Titulaires de l'Allocation Adulte Handicapé ou d'une pension d'invalidité, sous conditions de revenus. 1,20 € minimum par billet, pas d'achat à bord."
+url = "https://www.ter.sncf.com/auvergne-rhone-alpes/tarifs-cartes/cartes-reduction/illico-mobilite"
 checked = 2026-12-25
 
 [[card]]
@@ -258,7 +271,7 @@ companions = "Jusqu'à 4 le week-end et les jours fériés : 50 % par adulte, 75
 trains = "Trains de la région, vers Paris, Rennes, Dol, Amiens, Lille, Centre-Val de Loire et Pays de la Loire"
 conditions = "Avant 26 ans, aucune carte n'est nécessaire : le Billet Jeune suffit."
 url = "https://www.ter.sncf.com/normandie/tarifs-cartes/cartes-reduction-tempo/normandie-paris-plus26ans"
-checked = 2026-12-25
+checked = 2026-12-15
 
 [[card]]
 name = "Carte Aléop -50%"
@@ -272,7 +285,7 @@ companions = "Jusqu'à 3 adultes à 50 % ; jusqu'à 3 enfants de moins de 12 ans
 trains = "Trains et cars Aléop, Intercités sans réservation dans la région, et vers les régions voisines"
 conditions = "Ni TGV, ni billets Aléop Eco."
 url = "https://www.ter.sncf.com/pays-de-la-loire/tarifs-et-cartes-de-reduction/cartes-de-reduction/carte-aleop-50"
-checked = 2026-12-25
+checked = 2026-12-13
 
 [[card]]
 name = "Carte Aléop Jeune -50%"
@@ -307,7 +320,7 @@ validity = "1 an"
 discount = "50 % en semaine, 66 % le week-end"
 trains = "Trains de la région et vers les régions voisines"
 url = "https://www.remi-centrevaldeloire.fr/billets-et-offres/carte-remi-liberte-plus"
-checked = 2026-12-25
+checked = 2026-11-30
 
 [[card]]
 name = "Carte Rémi Liberté Senior"
@@ -367,7 +380,7 @@ region = "Nouvelle-Aquitaine"
 kind = "sociale"
 price = "Gratuite"
 discount = "80 % tous les jours"
-conditions = "Habiter la région, avec un quotient familial mensuel inférieur à 960 €, ou percevoir l'AAH ou l'ADA."
+conditions = "Habiter la région, avec un quotient familial mensuel inférieur à 960 €, ou percevoir l'AAH ou l'ADA, ou être réfugié."
 url = "https://mmt.vsct.fr/sites/default/files/swt/CNAQ/2026-10/13_10_2026_CGV%20et%20transport%20TER%20Nouvelle%20Aquitaine.pdf"
 terms = "Conditions générales TER Nouvelle-Aquitaine du 13/10/2026"
 checked = 2026-12-25
@@ -386,14 +399,15 @@ checked = 2026-12-25
 name = "LibertiO' Jeunes"
 region = "Occitanie"
 kind = "carte"
+age_min = 4
 age_max = 26
 discount = "50 % toute l'année"
-trains = "Trains liO"
-conditions = "Aucune carte à acheter : un justificatif d'âge suffit."
+trains = "Trains liO et autocars SNCF"
+conditions = "Aucune carte à acheter : un justificatif d'âge suffit. Départ en Occitanie."
 url = "https://www.ter.sncf.com/occitanie/tarifs-cartes/billets-cartes-moins-26-ans/libertio-jeunes"
 checked = 2026-12-25
 
-# --- Vues seulement sur un site tiers : à confirmer ---------------------------------
+# --- Solidaires -------------------------------------------------------------------
 
 [[card]]
 name = "BreizhGo Solidaire"
@@ -403,7 +417,7 @@ price = "Gratuite"
 conditions = "Minima sociaux et certains demandeurs d'emploi. La Bretagne accepte aussi la Carte Avantage (30 %)."
 url = "https://www.ter.sncf.com/bretagne/tarifs-cartes/cartes-reduction-ter-sncf/carte-avantage"
 confirmed = false
-checked = 2026-12-25
+checked = 2026-12-14
 
 [[card]]
 name = "Carte TRAIN Mobigo solidaire"
@@ -412,9 +426,9 @@ kind = "sociale"
 price = "Gratuite"
 validity = "1 an"
 discount = "75 %"
-conditions = "Bénéficiaires de la Complémentaire Santé Solidaire et certains jeunes en insertion."
+trains = "TRAIN Mobigo de la région, et vers Paris via Laroche-Migennes"
+conditions = "Bénéficiaires de la Complémentaire Santé Solidaire, jeunes en PACEA ou en contrat d'engagement jeune. Plus de 12 ans."
 url = "https://www.ter.sncf.com/bourgogne-franche-comte/tarifs-cartes/cartes-reduction/carte-solidaire"
-confirmed = false
 checked = 2026-12-25
 
 [[card]]
@@ -423,18 +437,19 @@ region = "Pays de la Loire"
 kind = "sociale"
 price = "Gratuite"
 validity = "1 an"
-discount = "50 à 75 %"
-conditions = "Sous plafond de quotient familial."
-url = "https://aleop.paysdelaloire.fr/tarifs/carte-aleop-mobi"
-confirmed = false
-checked = 2026-12-25
+discount = "50 ou 75 % selon les ressources"
+trains = "Trains et cars Aléop, Intercités sans réservation, vers Centre-Val de Loire et Bretagne ; 2de classe"
+conditions = "Quotient familial CAF de 434 à 868 : 50 %. En dessous de 434 : 75 %."
+url = "https://www.ter.sncf.com/pays-de-la-loire/tarifs-et-cartes-de-reduction/cartes-de-reduction/carte-aleop-mobi-tarif-solidaire"
+checked = 2026-12-13
 
 [[card]]
 name = "Tarif SolidariO'"
 region = "Occitanie"
 kind = "sociale"
-discount = "20 trajets gratuits sur 6 mois, puis 75 %"
-conditions = "Demandeurs d'emploi, RSA, ASPA, AAH et demandeurs d'asile, sous conditions de ressources."
+validity = "6 mois, renouvelable"
+discount = "20 trajets gratuits, puis 75 %"
+trains = "Trains liO"
+conditions = "Demandeurs d'emploi, RSA, ASPA, AAH, demandeurs d'asile et personnes protégées, avec leurs enfants mineurs. Conditions de ressources, 1 € minimum par trajet."
 url = "https://www.ter.sncf.com/occitanie/tarifs-cartes/carte-solidaire"
-confirmed = false
-checked = 2026-12-25
+checked = 2026-12-14

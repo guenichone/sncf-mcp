@@ -1,5 +1,6 @@
 """Cartes de réduction : fiches relues en ligne, avec la copie livrée en secours."""
 
+import re
 import tomllib
 from datetime import date
 from importlib.resources import files
@@ -18,14 +19,37 @@ OLD_AFTER_DAYS = 180
 NATIONAL = "France"
 
 
+_OFFICIAL = re.compile(
+    r"https://(www\.ter\.sncf\.com|www\.sncf-voyageurs\.com|www\.sncf-connect\.com|mmt\.vsct\.fr"
+    r"|www\.remi-centrevaldeloire\.fr|aleop\.paysdelaloire\.fr)/[\w/.%+-]*"
+)
+_LINK_OR_MARKUP = re.compile(r"[<>{}\[\]`]|//|\w\.[a-z]{2,}")
+MAX_TEXT = 500
+
+
 def parse(content: bytes) -> list[Card]:
+    """Écarte seulement les fiches refusées : une seule ne doit pas bloquer les autres."""
     try:
-        cards = [Card(**entry) for entry in tomllib.loads(content.decode("utf-8"))["card"]]
-    except (KeyError, TypeError, ValueError, ValidationError) as error:
+        entries = tomllib.loads(content.decode("utf-8"))["card"]
+        cards = [card for card in map(_card, entries) if card]
+    except (KeyError, TypeError, ValueError) as error:
         raise SourceError(f"fiches illisibles ({type(error).__name__})") from error
     if not cards:
         raise SourceError("aucune fiche")
     return cards
+
+
+def _card(entry: object) -> Card | None:
+    """Ces textes finissent sous les yeux d'un modèle : ni lien, ni balise, ni texte caché."""
+    try:
+        card = Card.model_validate(entry)
+    except ValidationError:
+        return None
+    texts = [t for t in card.model_dump(exclude={"url"}).values() if isinstance(t, str)]
+    safe = _OFFICIAL.fullmatch(card.url) and all(
+        len(t) <= MAX_TEXT and t.isprintable() and not _LINK_OR_MARKUP.search(t) for t in texts
+    )
+    return card if safe else None
 
 
 def bundled() -> list[Card]:

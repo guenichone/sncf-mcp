@@ -17,6 +17,12 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: ${{ matrix.python }}
+      - name: Garder les fiches d'avant pour comparer
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "$GITHUB_BASE_REF"
+          git show FETCH_HEAD:src/sncf_mcp/cards.toml > "$RUNNER_TEMP/avant.toml"
+          echo "CARDS_BEFORE=$RUNNER_TEMP/avant.toml" >> "$GITHUB_ENV"
       - run: uv sync --locked
       - run: uv run ruff format --check .
       - run: uv run ruff check .
