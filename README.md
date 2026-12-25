@@ -60,7 +60,8 @@ uvx --from git+https://github.com/guenichone/sncf-mcp sncf-mcp
 ```
 
 Le tout premier lancement prend une dizaine de secondes, le temps de télécharger environ 20 Mo de
-données. Ensuite, la plupart des réponses arrivent en moins d'une seconde.
+données. Ensuite, comptez en général moins d'une seconde, et une à trois secondes pour un long trajet
+à une date pas encore consultée.
 
 ## Exemples
 
@@ -123,6 +124,9 @@ vous-même sur leur site : ce serveur ne le contacte jamais. Aucune affiliation,
 Côté tests, plus de 700 cas s'exécutent à chaque modification. Le calcul d'itinéraires est comparé à
 une **recherche exhaustive sur 400 réseaux aléatoires**, et un contrôle hebdomadaire vérifie que les
 vraies données de la SNCF n'ont pas changé de format.
+
+Le 25 décembre 2026, les horaires ont aussi été comparés à l'export NeTEx de la SNCF :
+99,8 % de 1,37 million de circulations sont identiques, arrêt par arrêt.
 
 ## Limites
 

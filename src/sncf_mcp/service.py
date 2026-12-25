@@ -1,8 +1,10 @@
 """Réponses aux questions : tableaux de gare, itinéraires, détail d'un train."""
 
 import asyncio
+import gc
 from collections import OrderedDict
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Literal
@@ -50,6 +52,16 @@ DAYS_IN_MEMORY = 6
 PLATFORM_WINDOW = 6 * 3600  # au-delà, aucune voie n'est annoncée
 
 
+@contextmanager
+def _without_gc() -> Iterator[None]:
+    """Les horaires sont des millions d'objets sans cycles : les réexaminer coûte des secondes."""
+    gc.disable()
+    try:
+        yield
+    finally:
+        gc.enable()
+
+
 @dataclass
 class Data:
     """Photo cohérente des données, utilisée du début à la fin d'une réponse."""
@@ -70,7 +82,9 @@ class Data:
 
     def day(self, day: date) -> DayTimetable:
         if day not in self.days:
-            self.days[day] = build_day(self.schedule, self.realtime, day)
+            with _without_gc():
+                self.days[day] = build_day(self.schedule, self.realtime, day)
+            gc.freeze()  # conservés longtemps : à ignorer lors des prochains passages
             while len(self.days) > DAYS_IN_MEMORY:
                 self.days.popitem(last=False)
         self.days.move_to_end(day)
@@ -130,6 +144,8 @@ class TrainService:
             old.warnings = warnings
             return old
         same = old if old and old.schedule is schedule else None
+        if same is None:
+            gc.freeze()
         index = same.index if same else StationIndex(schedule.stations)
         walks = (
             same.walks if same else await asyncio.to_thread(routing.footpaths, schedule.stations)
@@ -217,33 +233,49 @@ class TrainService:
         when = int(moment.timestamp())
         earliest, latest = (when - DAY, when) if arrive_by else (when, when + DAY + DAY // 2)
 
-        def compute() -> tuple[list[Journey], list[str]]:
+        def compute() -> tuple[list[Journey], list[str], bool]:
             runs = [
                 run
                 for day in _days(earliest, latest)
                 for run in data.day(day).runs
                 if not (trains_only and run.mode.startswith("Car"))
             ]
-            paths = routing.search(
-                runs,
-                start.ids,
-                end.ids,
-                earliest=earliest,
-                latest=latest,
-                max_transfers=max_transfers,
-                min_change=min_change_minutes * 60,
-                walks=data.walks,
-            )
+            with _without_gc():
+                paths = routing.search(
+                    runs,
+                    start.ids,
+                    end.ids,
+                    earliest=earliest,
+                    latest=latest,
+                    max_transfers=max_transfers,
+                    min_change=min_change_minutes * 60,
+                    walks=data.walks,
+                )
             chosen = paths[-limit:] if arrive_by else paths[:limit]
             found = [_journey(data, path, vendor_ids, ages) for path in chosen]
             until = int(found[-1].departure.timestamp()) if found else when + DAY
             since = int(found[0].departure.timestamp()) if found and arrive_by else earliest
-            return found, _cancelled_direct(data, runs, start, end, since, until)
+            # Rien trouvé : est-ce le nombre de changements, ou l'offre elle-même ?
+            reachable = not found and bool(
+                end.ids
+                & routing.earliest_arrivals(
+                    runs, start.ids, earliest, latest, min_change_minutes * 60, data.walks
+                ).keys()
+            )
+            cancelled = _cancelled_direct(data, runs, start, end, since, until)
+            return found, cancelled, reachable
 
-        found, cancelled = await asyncio.to_thread(compute)
+        found, cancelled, reachable = await asyncio.to_thread(compute)
         warnings = [*data.warnings, *cancelled, *problems, *_card_notes(discount_cards)]
         if not found:
-            warnings.append("Aucun trajet trouvé avec ces critères.")
+            hours = (latest - earliest) // 3600
+            warnings.append(
+                f"Aucun trajet avec {max_transfers} correspondance(s) au plus, mais il en existe "
+                "avec davantage : augmentez max_transfers."
+                if reachable
+                else f"Aucun trajet sur ces {hours} heures dans les horaires publiés par la SNCF "
+                "(gare peu desservie, travaux ou dernier train passé) : essayez une autre date."
+            )
         return JourneyList(
             origin=_label(start),
             destination=_label(end),
@@ -263,6 +295,17 @@ class TrainService:
         timetable = await asyncio.to_thread(data.day, wanted)
         run = next((r for r in timetable.runs if r.number == number), None)
         warnings = list(data.warnings)
+        if run is None:
+            # « Le train de 0 h 29 » est parti la veille au sens des horaires.
+            start = int(
+                datetime(wanted.year, wanted.month, wanted.day, tzinfo=times.PARIS).timestamp()
+            )
+            eve = await asyncio.to_thread(data.day, wanted - timedelta(days=1))
+            run = next(
+                (r for r in eve.runs if r.number == number and r.stops[-1].arrival >= start), None
+            )
+            if run:
+                warnings.append("Ce train est parti la veille au soir.")
         if run is None:
             warnings.append(f"Aucun train n° {number} au départ le {wanted.isoformat()}.")
         details = TrainDetails(
@@ -906,12 +949,14 @@ def _card_words(name: str) -> set[str]:
 def _card_notes(cards: list[str] | None) -> list[str]:
     if not cards:
         return []
-    return [
+    notes = [
         f"À faire sur la page d'achat : ajouter « {', '.join(cards)} » dans les cartes de "
         "réduction, car le lien ne peut pas la transmettre. Sans cela, le prix affiché est plein.",
-        "La réduction dépend des règles de la carte (jours, trains, régions). Par exemple, la "
-        "Carte Avantage Adulte vise surtout les voyages de week-end, et pas les OUIGO.",
+        "La réduction dépend des règles de la carte (jours, trains, régions).",
     ]
+    if any("avantage adulte" in normalize(card) for card in cards):
+        notes.append("La Carte Avantage Adulte vise surtout le week-end, et pas les OUIGO.")
+    return notes
 
 
 def _label(place: Place) -> str:

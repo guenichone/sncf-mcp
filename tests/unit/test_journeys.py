@@ -79,10 +79,12 @@ async def test_autocars_exclus_sur_demande(service):
     ]
 
 
-async def test_direct_seulement(service):
+async def test_absence_de_trajet_expliquee(service):
     result = await ask(service, "Metz", "Lyon", max_transfers=0)
     assert result.journeys == []
-    assert "Aucun trajet" in result.warnings[-1]
+    assert "augmentez max_transfers" in result.warnings[-1]
+    result = await ask(service, "Lyon", "Metz")
+    assert "Aucun trajet sur ces 36 heures" in result.warnings[-1]
 
 
 async def test_correspondance_courte_signalee(sncf, service):

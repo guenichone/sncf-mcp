@@ -1,5 +1,7 @@
 """Train, fiche horaire, correspondance, perturbations, destinations, rendez-vous."""
 
+from datetime import date
+
 import pytest
 
 from sncf_mcp.errors import SncfError
@@ -142,3 +144,16 @@ async def test_nouveau_temps_reel_pris_en_compte(sncf, service):
     del sncf.updates.entity[:]
     service._realtime._next_check = 0
     assert (await service.train("88509", None)).status == "scheduled"
+
+
+async def test_train_de_nuit_retrouve_apres_minuit(service):
+    """Le 5781 part le 26 au soir et roule encore le 27."""
+    found = await service.train("5781", "2026-12-26")
+    assert found.found
+    assert f"{found.stops[0].departure:%d}" == "26"
+    service._data.schedule.trips_by_day[date(2026, 12, 26)].clear()
+    service._data.days.clear()
+    found = await service.train("5781", "2026-12-26")
+    assert f"{found.stops[0].departure:%d}" == "25"
+    assert "parti la veille" in found.warnings[-1]
+    assert not (await service.train("88509", "2026-12-26")).found
