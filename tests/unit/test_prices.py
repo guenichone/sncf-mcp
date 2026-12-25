@@ -117,3 +117,10 @@ async def test_meme_gare_refusee(service):
 def test_fichier_de_prix_abime_refuse(content):
     with pytest.raises(SourceError):
         parse(content)
+
+
+async def test_trajet_publie_dans_un_seul_sens(service):
+    """Cas réel : Limoges -> Paris est publié, Paris -> Limoges ne l'est pas."""
+    [fare] = (await service.prices("Lyon", "Nancy", AT, None)).fares
+    assert (fare.from_station, fare.to_station) == ("Lyon Part Dieu", "Nancy")
+    assert fare.lowest_price == 15.0

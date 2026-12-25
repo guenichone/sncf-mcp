@@ -52,7 +52,9 @@ def parse(content: bytes) -> Fares:
         raise SourceError(f"fichier de prix illisible ({type(error).__name__})") from error
     if not fares:
         raise SourceError("fichier de prix vide")
-    return {pair: list(dict.fromkeys(rows)) for pair, rows in fares.items()}
+    found = {pair: list(dict.fromkeys(rows)) for pair, rows in fares.items()}
+    # La plupart des trajets ne sont publiés que dans un sens : le retour a la même fourchette.
+    return {(target, origin): rows for (origin, target), rows in found.items()} | found
 
 
 def fare_store(downloader: Downloader, url: str, path: Path) -> CachedSource[Fares]:
