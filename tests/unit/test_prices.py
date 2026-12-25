@@ -61,7 +61,7 @@ async def test_carte_prix_reduit_d_abord_et_consigne_pour_la_page(service):
         ("Tarif Normal", 20.5),
     ]
     assert "ajouter « Carte Avantage Jeune »" in found.warnings[-2]
-    assert "règles de la carte" in found.warnings[-1]
+    assert found.warnings[-1].startswith("Carte Avantage Jeune. Réduction : 30 %")
 
 
 async def test_carte_sans_tarif_publie_annoncee(service):

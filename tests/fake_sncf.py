@@ -257,6 +257,7 @@ class FakeSncf:
         self.alerts: rt.FeedMessage | bytes | int = feed()
         self.platforms: bytes | int = siri()
         self.vendor_ids: bytes | int = VENDOR_IDS
+        self.cards: bytes | int = 404
         self.tgv_fares: bytes | int = TGV_FARES
         self.intercites_fares: bytes | int = INTERCITES_FARES
         self.requests: list[tuple[str, int]] = []

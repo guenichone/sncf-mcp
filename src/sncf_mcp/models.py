@@ -232,3 +232,28 @@ class Prices(BaseModel):
     )
     booking_url: str | None = Field(description="Lien d'achat, avec le prix exact du moment")
     warnings: list[str]
+
+
+class Card(BaseModel):
+    """Un champ absent veut dire « non trouvé dans la source », pas « aucun »."""
+
+    name: str
+    region: str = Field(description="Région, ou France pour une carte nationale")
+    kind: Literal["carte", "abonnement", "sociale"]
+    age_min: int | None = None
+    age_max: int | None = Field(None, description="Inclus")
+    price: str | None = None
+    validity: str | None = None
+    discount: str | None = None
+    companions: str | None = None
+    trains: str | None = None
+    conditions: str | None = None
+    url: str = Field(description="Page officielle ou conditions générales")
+    terms: str | None = Field(None, description="Référence dans les conditions générales")
+    confirmed: bool = Field(True, description="Faux : vue seulement sur un site tiers")
+    checked: dt.date = Field(description="Date de vérification de la fiche")
+
+
+class CardList(BaseModel):
+    cards: list[Card]
+    warnings: list[str]

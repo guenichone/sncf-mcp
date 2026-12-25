@@ -82,6 +82,7 @@ Et aussi, en langage courant :
 - « À quelle heure est le dernier train pour rentrer ce soir ? »
 - « Où aller en moins de 1 h 30 sans changer, samedi ? »
 - « On part de Metz, Paris et Lyon : où se retrouver au plus tôt ? »
+- « J'ai 24 ans et j'habite Metz : quelle carte de réduction choisir ? »
 - « Metz → Paris samedi, un adulte et un enfant de 10 ans : combien, et où acheter ? »
 
 ## Outils
@@ -98,6 +99,7 @@ Et aussi, en langage courant :
 | `sncf_explore_destinations` | Où aller en train direct, en moins d'une durée donnée |
 | `sncf_find_meeting_point` | Où se retrouver au plus tôt en partant de villes différentes |
 | `sncf_get_prices` | Fourchette de prix et lien d'achat |
+| `sncf_list_discount_cards` | Cartes et abonnements : âge, prix, validité, conditions, lien officiel |
 | `sncf_search_stations` | Recherche de gares, tolère les fautes de frappe |
 
 ### Prix et achat
@@ -154,7 +156,8 @@ flowchart LR
 - Les retards et les voies sont relus au plus une fois par minute, seulement quand vous posez une
   question.
 - La recherche se fait sur votre machine : ce serveur n'envoie vos trajets à personne.
-- Aucune donnée n'est recopiée dans ce dépôt : tout est lu à la source.
+- Tout est lu à la source, sauf les cartes de réduction : aucune source ouverte ne les publie. Elles
+  sont tenues à la main dans [`cards.toml`](src/sncf_mcp/cards.toml), relu en ligne chaque jour.
 
 <details>
 <summary><b>Variables d'environnement</b> (toutes facultatives)</summary>
@@ -167,6 +170,7 @@ flowchart LR
 | `SNCF_ALERTS_URL` | Messages d'information |
 | `SNCF_PLATFORMS_URL` | Voies |
 | `SNCF_TGV_FARES_URL`, `SNCF_INTERCITES_FARES_URL` | Prix |
+| `SNCF_CARDS_URL` | Fiches des cartes de réduction |
 | `SNCF_VENDOR_IDS_URL` | Codes de gares pour le lien d'achat |
 
 </details>
@@ -192,6 +196,9 @@ uv run ruff check . && uv run mypy     # style et typage
 | `routing.py` | Calcul d'itinéraires |
 | `timetable.py` | Fusion de l'horaire et du temps réel |
 | `schedule.py`, `realtime.py`, `platforms.py`, `prices.py`, `booking.py` | Lecture des sources |
+
+**Une carte de réduction a changé ?** Corrigez sa fiche dans `cards.toml`, avec le lien officiel et la
+date du jour. Tous les utilisateurs recevront la correction sans rien réinstaller.
 
 Une correction de bug doit venir avec un test qui échoue sans elle.
 

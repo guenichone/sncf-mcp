@@ -3,6 +3,7 @@ from collections.abc import AsyncIterator, Iterator
 import pytest
 
 from sncf_mcp.booking import vendor_store
+from sncf_mcp.cards import card_store
 from sncf_mcp.download import Downloader
 from sncf_mcp.platforms import PlatformStore
 from sncf_mcp.prices import fare_store
@@ -44,4 +45,5 @@ def service(sncf, downloader, tmp_path, schedules, realtimes) -> TrainService:
     ]
     platforms = PlatformStore(downloader, f"{sncf.url}/platforms")
     vendors = vendor_store(downloader, f"{sncf.url}/vendor_ids", tmp_path / "gares.csv")
-    return TrainService(schedules, realtimes, fares, platforms, vendors, clock=noon)
+    cards = card_store(downloader, f"{sncf.url}/cards", tmp_path / "cartes.toml")
+    return TrainService(schedules, realtimes, fares, platforms, vendors, cards, clock=noon)

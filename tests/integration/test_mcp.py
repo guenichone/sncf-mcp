@@ -18,6 +18,7 @@ NAMES = {
     "sncf_get_timetable",
     "sncf_check_connection",
     "sncf_get_prices",
+    "sncf_list_discount_cards",
     "sncf_get_disruptions",
     "sncf_explore_destinations",
     "sncf_find_meeting_point",
@@ -41,6 +42,7 @@ def server(sncf, tmp_path):
                 "SNCF_INTERCITES_FARES_URL": f"{sncf.url}/intercites_fares",
                 "SNCF_PLATFORMS_URL": f"{sncf.url}/platforms",
                 "SNCF_VENDOR_IDS_URL": f"{sncf.url}/vendor_ids",
+                "SNCF_CARDS_URL": f"{sncf.url}/cards",
                 "SNCF_MCP_CACHE_DIR": str(tmp_path / "cache"),
             },
         ),
@@ -84,6 +86,7 @@ async def test_parcours_complet(sncf, server):
             "datetime": at,
             "ages": [30, 9],
         },
+        "sncf_list_discount_cards": {"age": 30, "region": "Grand Est"},
         "sncf_explore_destinations": {"origin": "Metz", "date": day},
         "sncf_find_meeting_point": {"origins": ["Nancy", "Paris"], "from_datetime": at},
     }

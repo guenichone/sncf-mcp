@@ -13,10 +13,12 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from sncf_mcp.booking import vendor_store
+from sncf_mcp.cards import card_store
 from sncf_mcp.download import Downloader
 from sncf_mcp.errors import SncfError
 from sncf_mcp.models import (
     Board,
+    CardList,
     Connection,
     Destinations,
     Disruptions,
@@ -39,6 +41,7 @@ ALERTS_URL = "https://proxy.transport.data.gouv.fr/resource/sncf-gtfs-rt-service
 
 PLATFORMS_URL = "https://proxy.transport.data.gouv.fr/resource/sncf-siri-lite-estimated-timetable"
 VENDOR_IDS_URL = "https://raw.githubusercontent.com/trainline-eu/stations/master/stations.csv"
+CARDS_URL = "https://raw.githubusercontent.com/guenichone/sncf-mcp/main/src/sncf_mcp/cards.toml"
 _FARES = "https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/{}/exports/csv"
 TGV_FARES_URL = _FARES.format("tarifs-tgv-inoui-ouigo")
 INTERCITES_FARES_URL = _FARES.format("tarifs-intercites")
@@ -54,6 +57,7 @@ INSTRUCTIONS = """Trains SNCF (TGV, Intercités, TER, OUIGO) : horaires et temps
 - « Où se retrouver ? » entre plusieurs villes : sncf_find_meeting_point.
 - « Combien ça coûte ? » : sncf_get_prices, une fourchette. N'annonce jamais le plancher comme
   le prix du billet : le prix exact est sur `booking_url`.
+- Cartes de réduction (âge, prix, conditions) : sncf_list_discount_cards.
 - Avant de parler prix ou réservation, demande l'âge des voyageurs et leurs cartes ou
   abonnements s'ils sont inconnus, et passe-les dans `ages` et `discount_cards`.
 - Réserver : donne le `booking_url` du trajet choisi. Tu ne peux pas acheter toi-même.
@@ -203,6 +207,18 @@ def create_server(service: TrainService, downloader: Downloader) -> MCPServer:
             service.prices(origin, destination, datetime, travel_class, ages, discount_cards)
         )
 
+    @mcp.tool(title="Cartes de réduction", annotations=READ_ONLY)
+    async def sncf_list_discount_cards(
+        age: Annotated[int | None, Field(ge=0, le=120, description="Âge du voyageur")] = None,
+        region: Annotated[
+            str | None,
+            Field(max_length=60, description="'Grand Est' ; les cartes nationales restent listées"),
+        ] = None,
+        query: Annotated[str | None, Field(max_length=60, description="Nom : 'fluo'")] = None,
+    ) -> CardList:
+        """Cartes et abonnements : âge, prix, validité, réduction, conditions et lien officiel."""
+        return await _guard(service.discount_cards(age, region, query))
+
     @mcp.tool(title="Vérifier une correspondance", annotations=READ_ONLY)
     async def sncf_check_connection(
         first_train: TrainNumber,
@@ -292,6 +308,7 @@ def build_service(downloader: Downloader) -> TrainService:
         vendor_store(
             downloader, env.get("SNCF_VENDOR_IDS_URL", VENDOR_IDS_URL), cache_dir() / "gares.csv"
         ),
+        card_store(downloader, env.get("SNCF_CARDS_URL", CARDS_URL), cache_dir() / "cartes.toml"),
     )
 
 

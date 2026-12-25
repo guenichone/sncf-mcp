@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Literal
 
+from sncf_mcp import cards as card_file
 from sncf_mcp import routing, times
 from sncf_mcp.booking import VendorIds, booking_url
 from sncf_mcp.cache import CachedSource
@@ -16,6 +17,8 @@ from sncf_mcp.errors import SncfError, SourceError
 from sncf_mcp.models import (
     Board,
     BoardTrain,
+    Card,
+    CardList,
     Connection,
     Destination,
     Destinations,
@@ -113,6 +116,7 @@ class TrainService:
         fares: Sequence[CachedSource[Fares]] = (),
         platforms: PlatformStore | None = None,
         vendors: CachedSource[VendorIds] | None = None,
+        cards: CachedSource[list[Card]] | None = None,
         clock: Callable[[], datetime] = times.now,
     ) -> None:
         self._schedules = schedules
@@ -120,6 +124,7 @@ class TrainService:
         self._fares = fares
         self._platforms = platforms
         self._vendors = vendors
+        self._cards = cards
         self._clock = clock
         self._data: Data | None = None
 
@@ -164,6 +169,60 @@ class TrainService:
             return (await self._vendors.get())[0], []
         except SourceError:
             return {}, ["Liens d'achat indisponibles pour le moment."]
+
+    async def _card_list(self) -> list[Card]:
+        if self._cards:
+            try:
+                return (await self._cards.get())[0]
+            except SourceError:
+                pass  # La copie livrée suffit.
+        return card_file.bundled()
+
+    async def discount_cards(
+        self, age: int | None, region: str | None, query: str | None
+    ) -> CardList:
+        known = await self._card_list()
+        found = card_file.select(known, age=age, region=region, query=query)
+        today = self._clock().date()
+        warnings = ["Fiches tenues à la main : vérifiez sur `url` avant d'acheter une carte."]
+        old = [c.name for c in found if card_file.is_old(c, today)]
+        if old:
+            warnings.append(f"Fiches de plus de 6 mois, à vérifier : {', '.join(old)}.")
+        regions = sorted({c.region for c in known} - {card_file.NATIONAL})
+        if region and not any(
+            c.region != card_file.NATIONAL for c in card_file.select(known, region=region)
+        ):
+            warnings.append(
+                f"Aucune carte régionale pour « {region} ». Régions connues : {', '.join(regions)}."
+            )
+        if not found:
+            warnings.append("Aucune carte connue pour ces critères.")
+        return CardList(cards=found, warnings=warnings)
+
+    async def _card_notes(self, names: list[str] | None) -> list[str]:
+        if not names:
+            return []
+        notes = [
+            f"À faire sur la page d'achat : ajouter « {', '.join(names)} » dans les cartes de "
+            "réduction, car le lien ne peut pas la transmettre. Sans cela, le prix affiché est "
+            "plein."
+        ]
+        known = await self._card_list()
+        for name in names:
+            card = card_file.find(known, name)
+            if card is None:
+                notes.append(
+                    f"Carte « {name} » inconnue ou imprécise : voir sncf_list_discount_cards."
+                )
+                continue
+            facts = (
+                ("Réduction", card.discount),
+                ("Trains", card.trains),
+                ("Conditions", card.conditions),
+            )
+            rules = " ".join(f"{label} : {text.rstrip('.')}." for label, text in facts if text)
+            notes.append(f"{card.name}. {rules} ({card.url})")
+        return notes
 
     async def _load_platforms(self, data: Data, moment: datetime) -> None:
         """Le flux des voies est lourd : il n'est lu que pour une question proche de maintenant."""
@@ -266,7 +325,7 @@ class TrainService:
             return found, cancelled, reachable
 
         found, cancelled, reachable = await asyncio.to_thread(compute)
-        warnings = [*data.warnings, *cancelled, *problems, *_card_notes(discount_cards)]
+        warnings = [*data.warnings, *cancelled, *problems, *await self._card_notes(discount_cards)]
         if not found:
             hours = (latest - earliest) // 3600
             warnings.append(
@@ -401,7 +460,7 @@ class TrainService:
                 "disponible. Le vrai prix est sur booking_url."
             )
         vendor_ids, problems = await self._vendor_ids()
-        warnings += [*problems, *_card_notes(discount_cards)]
+        warnings += [*problems, *await self._card_notes(discount_cards)]
         return Prices(
             origin=_label(start),
             destination=_label(end),
@@ -944,19 +1003,6 @@ def _card_words(name: str) -> set[str]:
     """Mots distinctifs d'une carte ou d'un profil tarifaire."""
     generic = {"carte", "tarif", "abonnement", "normal", "sncf", "tgv", "inoui"}
     return {w for w in normalize(name).split() if len(w) >= 4 and w not in generic}
-
-
-def _card_notes(cards: list[str] | None) -> list[str]:
-    if not cards:
-        return []
-    notes = [
-        f"À faire sur la page d'achat : ajouter « {', '.join(cards)} » dans les cartes de "
-        "réduction, car le lien ne peut pas la transmettre. Sans cela, le prix affiché est plein.",
-        "La réduction dépend des règles de la carte (jours, trains, régions).",
-    ]
-    if any("avantage adulte" in normalize(card) for card in cards):
-        notes.append("La Carte Avantage Adulte vise surtout le week-end, et pas les OUIGO.")
-    return notes
 
 
 def _label(place: Place) -> str:
