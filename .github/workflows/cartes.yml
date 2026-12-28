@@ -1,0 +1,28 @@
+name: Rappel des cartes
+on:
+  schedule:
+    - cron: "23 7 12 1,4,7,10 *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  ticket:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: Cartes à vérifier
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/rappel_cartes.py > "$RUNNER_TEMP/ticket.md"
+      - name: Ouvrir le ticket, ou relancer celui qui est encore ouvert
+        run: |
+          open=$(gh issue list --state open --limit 200 --json number,title \
+            --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "Nouveau rappel : ce ticket est toujours ouvert."
+          else
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/ticket.md" \
+              --assignee "$GITHUB_REPOSITORY_OWNER"
+          fi

@@ -169,7 +169,8 @@ flowchart LR
 - La recherche se fait sur votre machine : ce serveur n'envoie vos trajets à personne.
 - Tout est lu à la source, sauf les cartes de réduction : aucune source ouverte ne les publie. Elles
   sont dans [`cards.toml`](src/sncf_mcp/cards.toml), relu en ligne chaque jour. Chaque
-  fiche est écrite à la main, avec son lien officiel et sa date de vérification.
+  fiche est écrite à la main, avec son lien officiel et sa date de vérification. Un rappel
+  automatique ouvre un ticket tous les trois mois pour les relire.
 
 <details>
 <summary><b>Variables d'environnement</b> (toutes facultatives)</summary>
