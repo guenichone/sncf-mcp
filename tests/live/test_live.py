@@ -54,6 +54,9 @@ async def test_vraies_donnees(service):
     platforms, problem = await service._platforms.get()
     assert problem is None
     known = {(r.number, r.day, s.station) for r in timetable.runs for s in r.stops}
-    assert sum(key in known for key in platforms) > len(platforms) * 0.5
+    # Le flux couvre aussi les trains de banlieue, dont les gares sont absentes de nos horaires.
+    ours = [key for key in platforms if key[2] in data.schedule.stations]
+    assert len(ours) > 1000
+    assert sum(key in known for key in ours) > len(ours) * 0.9
     assert "loc%3A114&" in prices.booking_url
     assert "loc%3A4919&" in (await service.prices("Metz", "Paris Est", None, "2")).booking_url

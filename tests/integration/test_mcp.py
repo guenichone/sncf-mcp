@@ -123,8 +123,9 @@ async def test_valeurs_par_defaut_utilisent_l_heure_actuelle(sncf, server):
 
 
 async def test_faute_de_frappe_corrigible_par_le_modele(server):
+    call = {"station": "Ucange", "from_datetime": "2026-12-25T11:42"}
     async with server as mcp:
-        failed = await mcp.call_tool("sncf_get_departures", {"station": "Ucange"})
+        failed = await mcp.call_tool("sncf_get_departures", call)
     assert failed.is_error
     assert "Uckange [87191130]" in failed.content[0].text
 
