@@ -157,9 +157,8 @@ flowchart LR
   question.
 - La recherche se fait sur votre machine : ce serveur n'envoie vos trajets à personne.
 - Tout est lu à la source, sauf les cartes de réduction : aucune source ouverte ne les publie. Elles
-  sont dans [`cards.toml`](src/sncf_mcp/cards.toml), relu en ligne chaque jour. Un agent compare ces
-  fiches aux pages officielles et [propose les changements](.github/agents/cartes.agent.md) ; une
-  personne les valide.
+  sont dans [`cards.toml`](src/sncf_mcp/cards.toml), relu en ligne chaque jour. Chaque
+  fiche est écrite à la main, avec son lien officiel et sa date de vérification.
 
 <details>
 <summary><b>Variables d'environnement</b> (toutes facultatives)</summary>
@@ -180,29 +179,9 @@ flowchart LR
 ## Contribuer
 
 Les signalements de bugs et les propositions sont bienvenus dans les
-[issues](https://github.com/guenichone/sncf-mcp/issues). Pour un horaire faux, indiquez la gare, le
-numéro du train, l'heure de la question et ce qu'affichait la SNCF.
-
-```bash
-git clone https://github.com/guenichone/sncf-mcp && cd sncf-mcp
-uv sync
-uv run pytest                          # tests, sans internet
-uv run pytest -m live                  # contrôle sur les vraies données SNCF
-uv run ruff check . && uv run mypy     # style et typage
-```
-
-| Fichier | Rôle |
-|---|---|
-| `server.py` | Outils exposés au client MCP |
-| `service.py` | Réponse à chaque question |
-| `routing.py` | Calcul d'itinéraires |
-| `timetable.py` | Fusion de l'horaire et du temps réel |
-| `schedule.py`, `realtime.py`, `platforms.py`, `prices.py`, `booking.py` | Lecture des sources |
-
-**Une carte de réduction a changé ?** Corrigez sa fiche dans `cards.toml`, avec le lien officiel et la
-date de lecture. Tous les utilisateurs recevront la correction sans rien réinstaller.
-
-Une correction de bug doit venir avec un test qui échoue sans elle.
+[issues](https://github.com/guenichone/sncf-mcp/issues). Le guide [CONTRIBUTING.md](CONTRIBUTING.md)
+explique comment lancer les tests et où se trouve chaque partie du code. Pour une faille de sécurité,
+voyez [SECURITY.md](SECURITY.md).
 
 ## Licence et données
 
@@ -212,7 +191,7 @@ Le code est sous licence [MIT](LICENSE). Les données gardent la leur :
 |---|---|---|
 | Horaires, temps réel, voies | [SNCF Voyageurs](https://ressources.data.sncf.com/explore/dataset/horaires-sncf/), via [transport.data.gouv.fr](https://transport.data.gouv.fr/datasets/horaires-sncf) | ODbL |
 | Prix TGV INOUI et OUIGO | [SNCF Voyageurs](https://www.data.gouv.fr/datasets/tarifs-tgv-inoui-et-ouigo) | ODbL |
-| Prix Intercités | [SNCF Open Data](https://ressources.data.sncf.com/explore/dataset/tarifs-intercites/) | Voir la source |
+| Prix Intercités | [SNCF Voyageurs](https://ressources.data.sncf.com/explore/dataset/tarifs-intercites/) | ODbL |
 | Codes de gares | [trainline-eu/stations](https://github.com/trainline-eu/stations) | ODbL |
 
 Projet indépendant, sans lien avec la SNCF ni Trainline. Les informations sont données sans garantie :

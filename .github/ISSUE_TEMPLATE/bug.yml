@@ -1,0 +1,33 @@
+name: Bug ou horaire faux
+description: Une réponse fausse, une erreur ou une information manquante
+labels: [bug]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Votre question
+      description: Gares, date et numéro du train si vous l'avez.
+    validations:
+      required: true
+  - type: textarea
+    id: reponse
+    attributes:
+      label: Réponse du serveur
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Ce que vous attendiez
+      description: Par exemple, ce qu'affichait la SNCF.
+    validations:
+      required: true
+  - type: input
+    id: heure
+    attributes:
+      label: Date et heure de la question
+  - type: input
+    id: client
+    attributes:
+      label: Client MCP et système
+      placeholder: Claude Desktop, Windows 11

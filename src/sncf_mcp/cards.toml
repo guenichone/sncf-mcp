@@ -3,7 +3,7 @@
 # Règles : n'écrire que ce que dit la page officielle citée dans `url` ; omettre un champ inconnu
 # plutôt que le deviner ; `checked` est la date de la copie lue, jamais celle du jour par défaut.
 # `confirmed = false` signale une fiche vue seulement sur un site tiers. Le serveur relit ce fichier
-# en ligne une fois par jour. L'agent .github/agents/cartes.agent.md le vérifie deux fois par mois.
+# en ligne une fois par jour.
 
 # --- Cartes nationales ---------------------------------------------------------
 
