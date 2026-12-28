@@ -2,7 +2,7 @@
 
 # 🚄 sncf-mcp
 
-**Les trains français dans Claude et tout client MCP, en temps réel.**
+**Les trains français dans Claude et tout client MCP, avec le temps réel publié par la SNCF.**
 Sans clé API, sans compte, sans configuration.
 
 [![Tests](https://github.com/guenichone/sncf-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/guenichone/sncf-mcp/actions/workflows/ci.yml)
@@ -25,11 +25,14 @@ Sans clé API, sans compte, sans configuration.
 
 ## Pourquoi ?
 
-- 🔑 **Aucune clé à demander.** Tout vient des données ouvertes de la SNCF.
-- ⏱️ **Du vrai temps réel** : retards, suppressions, détours, trains ajoutés et voies annoncées.
-- 🧭 **Des itinéraires calculés chez vous**, qui tiennent compte des retards en cours.
-- 🛡️ **Pensé pour la fiabilité** : une donnée absente ou incertaine est signalée, jamais inventée.
-- 👀 **Lecture seule** : il ne peut ni acheter, ni modifier quoi que ce soit.
+- 🔑 **Aucune clé à demander.** L'essentiel vient des données ouvertes de la SNCF.
+- ⏱️ **Le temps réel publié par la SNCF**, quand il existe : retards, suppressions, trains ajoutés, voies.
+- 🧭 **Des itinéraires calculés chez vous**, qui essaient de tenir compte des retards connus.
+- 🛡️ **Conçu pour rester prudent** : il cherche à signaler ce qui manque ou semble incertain.
+- 👀 **Lecture seule** : il n'achète et ne modifie rien.
+
+> ⚠️ **Des erreurs restent possibles**, dans les données comme dans le calcul, et l'assistant peut mal
+> les résumer. Avant de partir ou d'acheter, vérifiez auprès de la SNCF et sur l'écran en gare.
 
 ## Installation
 
@@ -70,25 +73,25 @@ données. Ensuite, comptez en général moins d'une seconde, et une à trois sec
 
 ## Exemples
 
-> **Vous :** Les prochains départs d'Uckange ?
+> **Vous :** Les prochains départs d'Angers ?
 >
 > **Claude :**
 >
 > | Heure | Train | Destination | Voie | État |
 > |---|---|---|---|---|
-> | 18:13 | TER 88532 | Nancy | 1 | À l'heure |
-> | 18:50 | TER 88579 | Luxembourg | 2 | À l'heure |
-> | 19:09 | TER 88768 | Luxembourg | 2BIS | À l'heure |
+> | 17:02 | 857442 | Le Mans | B | À l'heure |
+> | 17:02 | 860125 | Nantes | C | À l'heure |
+> | 17:22 | 859323 | Cholet | pas encore annoncée | À l'heure |
 
 Et aussi, en langage courant :
 
-- « Je dois être à Lyon avant 14 h demain, je pars de Metz. »
+- « Je dois être à Lyon avant 14 h demain, je pars de Dijon. »
 - « Mon train a 20 minutes de retard, est-ce que j'aurai ma correspondance ? »
 - « À quelle heure est le dernier train pour rentrer ce soir ? »
 - « Où aller en moins de 1 h 30 sans changer, samedi ? »
-- « On part de Metz, Paris et Lyon : où se retrouver au plus tôt ? »
-- « J'ai 24 ans et j'habite Metz : quelle carte de réduction choisir ? »
-- « Metz → Paris samedi, un adulte et un enfant de 10 ans : combien, et où acheter ? »
+- « On part de Rennes, Paris et Lyon : où se retrouver au plus tôt ? »
+- « J'ai 24 ans et j'habite Rouen : quelle carte de réduction choisir ? »
+- « Bordeaux → Paris samedi, un adulte et un enfant de 10 ans : combien, et où acheter ? »
 
 ## Outils
 
@@ -110,30 +113,33 @@ Et aussi, en langage courant :
 ### Prix et achat
 
 Chaque trajet est accompagné d'un **lien d'achat**. Il ouvre la recherche sur Trainline, déjà remplie
-avec les gares, l'heure et l'âge des voyageurs, et affiche le **prix exact du moment**. Vous achetez
+avec les gares, l'heure et l'âge des voyageurs, et affiche leur **prix du moment**. Vous achetez
 vous-même sur leur site : ce serveur ne le contacte jamais. Aucune affiliation, aucune commission.
 
 - Une carte de réduction doit être ajoutée sur la page : le lien ne la transmet pas encore.
 - `sncf_get_prices` donne la fourchette publiée par la SNCF pour les TGV INOUI, OUIGO et Intercités.
-  Son plancher est un prix d'appel, rarement disponible : seul le lien donne le vrai prix.
+  Son plancher est un prix d'appel, rarement disponible : le prix affiché derrière le lien fait foi.
 
 ## Fiabilité
+
+Voici ce que le serveur est conçu pour faire. Ce sont des précautions, pas des garanties.
 
 | Situation | Ce que fait le serveur |
 |---|---|
 | Train supprimé | Il reste affiché, comme **supprimé**, même si la SNCF l'a déjà retiré de l'horaire |
-| Pas de temps réel pour un train | Statut `scheduled` : l'horaire est théorique, et c'est dit |
+| Pas de temps réel pour un train | Statut `scheduled` : l'horaire est théorique, et la réponse l'indique |
 | Temps réel en panne | Horaires théoriques, avec un avertissement explicite |
 | Horaires injoignables | Dernière version enregistrée, avec sa date |
 | Voies datant de plus de 15 minutes | Elles sont écartées |
 | Nom de gare ambigu | Il propose les gares possibles, sans choisir à votre place |
 
 Côté tests, plus de 700 cas s'exécutent à chaque modification. Le calcul d'itinéraires est comparé à
-une **recherche exhaustive sur 400 réseaux aléatoires**, et un contrôle hebdomadaire vérifie que les
-vraies données de la SNCF n'ont pas changé de format.
+une **recherche exhaustive sur 400 réseaux aléatoires**, et un contrôle hebdomadaire cherche à repérer un
+changement dans les vraies données de la SNCF.
 
 Le 25 décembre 2026, les horaires ont aussi été comparés à l'export NeTEx de la SNCF :
-99,8 % de 1,37 million de circulations sont identiques, arrêt par arrêt.
+99,8 % de 1,37 million de circulations étaient identiques, arrêt par arrêt. C'est une mesure à une
+date donnée, qui ne dit rien des retards ni des changements de dernière minute.
 
 ## Limites
 

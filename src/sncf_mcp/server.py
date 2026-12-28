@@ -75,7 +75,7 @@ StationName = Annotated[
     Field(
         min_length=2,
         max_length=100,
-        description="Gare ('Uckange'), ville à plusieurs gares ('Paris') ou code UIC ('87191130')",
+        description="Gare ('Dijon'), ville à plusieurs gares ('Paris') ou code UIC ('87713040')",
     ),
 ]
 When = Annotated[
