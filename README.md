@@ -5,10 +5,15 @@
 **Les trains français dans Claude et tout client MCP, en temps réel.**
 Sans clé API, sans compte, sans configuration.
 
-[![CI](https://github.com/guenichone/sncf-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/guenichone/sncf-mcp/actions/workflows/ci.yml)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/)
-[![MCP](https://img.shields.io/badge/protocole-MCP-8A2BE2)](https://modelcontextprotocol.io/)
+[![Tests](https://github.com/guenichone/sncf-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/guenichone/sncf-mcp/actions/workflows/ci.yml)
+[![Vraies données SNCF](https://github.com/guenichone/sncf-mcp/actions/workflows/live.yml/badge.svg?branch=main)](https://github.com/guenichone/sncf-mcp/actions/workflows/live.yml)
+[![Version](https://img.shields.io/github/v/release/guenichone/sncf-mcp?label=version)](https://github.com/guenichone/sncf-mcp/releases)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
+
+[![Couverture ≥ 90 %](https://img.shields.io/badge/couverture-%E2%89%A5%2090%20%25-brightgreen)](.github/workflows/ci.yml)
+[![Typage mypy strict](https://img.shields.io/badge/typage-mypy%20strict-blue)](pyproject.toml)
+[![Style Ruff](https://img.shields.io/badge/style-ruff-261230)](https://docs.astral.sh/ruff/)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/)
 
 [Installation](#installation) · [Exemples](#exemples) · [Outils](#outils) · [Fiabilité](#fiabilité) · [Limites](#limites) · [Contribuer](#contribuer)
 
